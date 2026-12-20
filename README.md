@@ -59,7 +59,7 @@ With the [MCP server](#use-it-from-an-agent-mcp) the agent operates that gate it
 ```bash
 mkdir tally && cd tally && git init
 npx @fission-ai/openspec@latest init      # the spec format — not specsy's job
-claude mcp add specsy -- npx -y specsy mcp
+codex mcp add specsy -- npx -y specsy mcp
 ```
 
 Before writing anything, learn the bar. Ask your agent to call `list_rules`, or run:
@@ -116,7 +116,7 @@ Then hold *new* specs to the full bar while the backlog drains, by putting only 
 - run: npx specsy --quiet
 ```
 
-Turn rules back on in `.specsyrc.json` as you go. Finally, commit a `.mcp.json` so every agent on the team self-checks before implementing, and stop being the person pasting terminal output into chat.
+Turn rules back on in `.specsyrc.json` as you go. Finally, commit a `.codex/config.toml` with the MCP setup below so Codex can self-check before implementing, and stop being the person pasting terminal output into chat.
 
 ## Install
 
@@ -230,20 +230,21 @@ Standards references are not requirement ids. `ISO-4217`, `ISO-8601`, `RFC-3339`
 Without this, the loop has a human in it: the agent writes a spec, you run specsy, you paste the output back. With it, the agent lints its own spec and fixes it **before writing any code**.
 
 ```bash
-claude mcp add specsy -- npx -y specsy mcp
+codex mcp add specsy -- npx -y specsy mcp
 ```
 
-Or commit a `.mcp.json` at your repo root so the whole team gets it:
+Or commit a `.codex/config.toml` at your repo root so the whole team gets it
+after trusting the project:
 
-```json
-{
-  "mcpServers": {
-    "specsy": { "command": "npx", "args": ["-y", "specsy", "mcp"] }
-  }
-}
+```toml
+[mcp_servers.specsy]
+command = "npx"
+args = ["-y", "specsy", "mcp"]
 ```
 
-Cursor, Windsurf and Zed take the same `command`/`args` pair in their own MCP config. The server speaks stdio and needs no API key.
+See the [Codex MCP configuration guide](https://developers.openai.com/codex/mcp/)
+for more options. Cursor, Windsurf and Zed take the same `command`/`args` pair
+in their own MCP config. The server speaks stdio and needs no API key.
 
 | Tool | What the agent uses it for |
 |---|---|
@@ -271,7 +272,7 @@ add-core-ledger  11k tokens
 
 Counts are estimated locally (±15%), with no network call and no API key — the same promise as the rules. `--exact` uses Anthropic's `count_tokens` endpoint for real, model-specific numbers when a credential is available.
 
-**specsy cannot see your agent's total token usage** — that belongs to Claude Code or Cursor and its API account. What it measures is the specs themselves, and its own contribution to the conversation. Those are the parts of the bill it is honestly able to see.
+**specsy cannot see your agent's total token usage** — that belongs to your coding agent and its API account. What it measures is the specs themselves, and its own contribution to the conversation. Those are the parts of the bill it is honestly able to see.
 
 ## Configuration
 
@@ -336,6 +337,8 @@ v0.1 is the lint layer. The two things that follow are where this gets genuinely
 Adapters for Spec Kit and Kiro, and a rule-authoring guide, are also planned.
 
 ## Contributing
+
+The fenced code parsing and agent setup improvements were made using Codex.
 
 A new rule is one file in [`src/rules/`](src/rules/) and one entry in the registry. Rules see a neutral model ([`src/model.ts`](src/model.ts)), never raw markdown, so a rule written once works across every format.
 

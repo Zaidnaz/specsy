@@ -7,7 +7,7 @@
 #     the latter on marker-end and leaves the head pointing right.
 import pathlib
 
-OUT = pathlib.Path("E:/projects3/spec_driven_developement/assets")
+OUT = pathlib.Path(__file__).resolve().parent
 
 MONO = "ui-monospace,SFMono-Regular,SF Mono,Menlo,Consolas,Liberation Mono,monospace"
 SANS = "-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif"
@@ -183,7 +183,7 @@ def workflow(c):
 
     o.append(text(600, 438, "The agent calls the rules itself %s nobody copies output between windows"
                   % DASH, 16, c["fg"], anchor="middle"))
-    o.append(text(600, 466, "claude mcp add specsy -- npx -y specsy mcp",
+    o.append(text(600, 466, "codex mcp add specsy -- npx -y specsy mcp",
                   15, c["brand"], MONO, anchor="middle"))
     o.append("</svg>")
     return "\n".join(o)

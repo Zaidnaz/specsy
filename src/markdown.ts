@@ -16,7 +16,7 @@ export interface Line {
   inCode: boolean;
 }
 
-const FENCE = /^\s{0,3}(```+|~~~+)/;
+const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 const HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
 const BULLET = /^(\s*)[-*+]\s+(.*)$/;
 const ORDERED = /^(\s*)\d+[.)]\s+(.*)$/;
@@ -33,11 +33,15 @@ export function readLines(raw: string): Line[] {
     if (m) {
       const marker = m[1]!;
       if (fence === null) {
-        fence = marker[0]!; // ` or ~
-        out.push({ number: i + 1, text, inCode: true });
-        continue;
+        // Backtick info strings cannot contain backticks.
+        if (marker[0] !== "`" || !m[2]!.includes("`")) {
+          fence = marker;
+          out.push({ number: i + 1, text, inCode: true });
+          continue;
+        }
       }
-      if (marker[0] === fence) {
+      else if (marker[0] === fence[0] && marker.length >= fence.length && /^[ \t]*$/.test(m[2]!)) {
+        // A closing fence must match the opener and contain no info string.
         fence = null;
         out.push({ number: i + 1, text, inCode: true });
         continue;

@@ -52,7 +52,7 @@ program
       "  specsy explain no-weasel-words             learn one rule, with examples",
       "  specsy footprint --turns 12                context cost over a 12-turn loop",
       "  specsy --reporter github --max-warnings 0  fail CI on any finding",
-      "  claude mcp add specsy -- npx -y specsy mcp let an agent lint its own specs",
+      "  codex mcp add specsy -- npx -y specsy mcp          let an agent lint its own specs",
       "",
       "Exit codes:  0 = no errors   1 = errors, or warnings over --max-warnings   2 = specsy could not run",
       "Docs: https://github.com/Zaidnaz/specsy",

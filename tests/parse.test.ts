@@ -15,6 +15,39 @@ describe("readLines", () => {
     expect(lines.at(-1)?.inCode).toBe(false);
     expect(lines[2]?.inCode).toBe(true);
   });
+
+  it.each(["`", "~"])("keeps shorter %s fences inside a longer code block", (marker) => {
+    const raw = [marker.repeat(4), marker.repeat(3), "### Requirement: Example", marker.repeat(4), "out"].join("\n");
+    expect(readLines(raw).map((line) => line.inCode)).toEqual([true, true, true, true, false]);
+    expect(parseSections(raw, F)).toEqual([]);
+    expect(extractRequirements(raw, F, "spec")).toEqual([]);
+  });
+
+  it.each(["`", "~"])("does not close a %s fence on a line with trailing content", (marker) => {
+    const raw = [marker.repeat(3), `${marker.repeat(3)} example`, "- [ ] Example task (REQ-1)", marker.repeat(3), "out"].join("\n");
+    expect(readLines(raw).map((line) => line.inCode)).toEqual([true, true, true, true, false]);
+    expect(extractTasks(raw, F)).toEqual([]);
+  });
+
+  it.each(["`", "~"])("accepts a longer closing %s fence with indentation and trailing whitespace", (marker) => {
+    const raw = [`  ${marker.repeat(3)}md`, "code", `   ${marker.repeat(5)} \t`, "out"].join("\n");
+    expect(readLines(raw).map((line) => line.inCode)).toEqual([true, true, true, false]);
+  });
+
+  it("does not open a backtick fence whose info string contains a backtick", () => {
+    const raw = ["```example`name", "The system MUST return an entry."].join("\n");
+    expect(readLines(raw).map((line) => line.inCode)).toEqual([false, false]);
+    expect(extractRequirements(raw, F, "spec")).toHaveLength(1);
+  });
+
+  it("allows backticks in a tilde fence's info string", () => {
+    const raw = ["~~~example`name", "code", "~~~", "out"].join("\n");
+    expect(readLines(raw).map((line) => line.inCode)).toEqual([true, true, true, false]);
+  });
+
+  it("keeps an unclosed fence active through the end of the document", () => {
+    expect(readLines("````\n```\ncode").map((line) => line.inCode)).toEqual([true, true, true]);
+  });
 });
 
 describe("parseSections", () => {
